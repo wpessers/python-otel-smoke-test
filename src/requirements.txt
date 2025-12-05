@@ -1,0 +1,1 @@
+# No additional dependencies; relying on AWS-provided boto3/botocore.

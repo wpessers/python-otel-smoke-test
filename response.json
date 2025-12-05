@@ -1,0 +1,1 @@
+{"message": "hello from python otel smoke test", "account": "783764587482", "user_arn": "arn:aws:sts::783764587482:assumed-role/python-otel-smoke-test-HelloWorldFunctionRole-RcMJfceyvxYh/python-otel-smoke-test-HelloWorldFunction-vhITZpMt3rev", "event_echo": {}}

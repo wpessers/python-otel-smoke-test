@@ -1,0 +1,54 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Python 3.14 Lambda with basic AWS SDK call and OTEL instrumentation.
+
+Globals:
+  Function:
+    Timeout: 10
+    MemorySize: 512
+    Runtime: python3.14
+    Handler: app.lambda_handler
+    CodeUri: src/
+
+Resources:
+  InstrumentationLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: !Sub ${AWS::StackName}-otel-python
+      Description: OpenTelemetry Python instrumentation layer.
+      ContentUri: layers/opentelemetry-python-layer.zip
+      CompatibleRuntimes:
+        - python3.14
+
+  HelloWorldFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: python3.14
+    Properties:
+      Architectures:
+        - arm64
+      Description: Minimal Lambda that calls STS.
+      Layers:
+        - !Ref InstrumentationLayer
+      Environment:
+        Variables:
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          OTEL_TRACES_EXPORTER: console
+          OTEL_METRICS_EXPORTER: none
+          OTEL_LOGS_EXPORTER: none
+          OTEL_TRACES_SAMPLER: always_on
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - Statement:
+            - Effect: Allow
+              Action:
+                - sts:GetCallerIdentity
+              Resource: '*'
+
+Outputs:
+  HelloWorldFunctionName:
+    Description: Deployed Lambda name.
+    Value: !Ref HelloWorldFunction
+  InstrumentationLayerArn:
+    Description: ARN of the instrumentation layer published with this stack.
+    Value: !Ref InstrumentationLayer
