@@ -32,7 +32,7 @@ Resources:
         - !Ref InstrumentationLayer
       Environment:
         Variables:
-          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-handler
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
           OTEL_TRACES_EXPORTER: console
           OTEL_METRICS_EXPORTER: none
           OTEL_LOGS_EXPORTER: none
